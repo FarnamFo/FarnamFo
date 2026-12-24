@@ -1,8 +1,19 @@
-# FarnamFo's GitHub profile
+<h1 align="center">Hi, I'm Farnam 👋</h1>
 
-These GitHub metrics are generated daily by [my metrics workflow](.github/workflows/metrics.yml), powered by my [FarnamFo/metrics fork](https://github.com/FarnamFo/metrics).
+<p align="center">
+  Backend Engineering · AI · Distributed Systems
+</p>
 
-## GitHub metrics
+## About me
+
+- Python, Django & FastAPI
+- PostgreSQL, Redis, Kafka & ClickHouse
+- Docker, Kubernetes & Microservices
+- Artificial Intelligence & Software Architecture
+
+## GitHub Metrics
+
+These metrics are generated daily by [my workflow](.github/workflows/metrics.yml), powered by my [FarnamFo/metrics fork](https://github.com/FarnamFo/metrics).
 
 <table>
   <tr>
@@ -17,3 +28,9 @@ These GitHub metrics are generated daily by [my metrics workflow](.github/workfl
     <td colspan="2" align="center"><strong>Splatoon</strong><br><img src="./splatoon.svg" alt="Splatoon statistics" width="100%"></td>
   </tr>
 </table>
+
+## Connect with me
+
+[LinkedIn](https://www.linkedin.com/in/mohammad-fotouhi/)
+
+<sub>Generated using [Metrics](https://github.com/FarnamFo/metrics).</sub>
