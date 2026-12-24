@@ -20,8 +20,16 @@ jobs:
             echo "::error::Add METRICS_TOKEN in repository Actions secrets."
             exit 1
           fi
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: FarnamFo/metrics
+          ref: master
+          path: metrics-action
+      - name: Add xz-utils to Metrics build
+        run: |
+          sed -i '/apt-get install -y ruby-full git g++ cmake pkg-config libssl-dev/ s/libssl-dev/libssl-dev xz-utils/' metrics-action/Dockerfile
       - name: Generate GitHub profile metrics
-        uses: FarnamFo/metrics@master
+        uses: ./metrics-action
         with:
           token: ${{ secrets.METRICS_TOKEN }}
           user: FarnamFo
