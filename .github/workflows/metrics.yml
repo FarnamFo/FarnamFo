@@ -1,13 +1,12 @@
-# Licensed under The Unlicense
-# Feel free to reuse, edit and redistribute this workflow as you wish, no credits needed
-# See https://github.com/lowlighter/metrics for documentation about how to use metrics action
-
+# Adapted from lowlighter/lowlighter (The Unlicense).
+# https://github.com/lowlighter/metrics
 name: Metrics
 on:
-  # Think about the planet! No need to update stats too frequently
   schedule: [{cron: "0 16 * * *"}]
-  # Lets you run workflow manually from the Actions tab
   workflow_dispatch:
+concurrency:
+  group: profile-metrics
+  cancel-in-progress: false
 jobs:
   metrics:
     runs-on: ubuntu-latest
@@ -15,7 +14,6 @@ jobs:
       contents: write
     steps:
       - name: Check Metrics secret
-        id: check_metrics_secret
         env:
           METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
         run: |
@@ -23,107 +21,101 @@ jobs:
             echo "::error::Add METRICS_TOKEN in repository Actions secrets."
             exit 1
           fi
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v4
         with:
           repository: FarnamFo/metrics
           ref: master
           path: metrics-action
+          persist-credentials: false
       - name: Add xz-utils to Metrics build
         run: |
           sed -i '/apt-get install -y ruby-full git g++ cmake pkg-config libssl-dev/ s/libssl-dev/libssl-dev xz-utils/' metrics-action/Dockerfile
 
-      - name: Medias
-        if: ${{ steps.check_metrics_secret.outcome == 'success' && (success() || failure()) }}
-        uses: ./metrics-action
-        with:
-          filename: medias.svg
-          token: ${{ secrets.METRICS_TOKEN }}
-          user: FarnamFo
-          base: ""
-          config_order: anilist, music
-          output_action: commit
-          committer_branch: main
-          plugin_anilist: yes
-          plugin_anilist_medias: anime
-          plugin_anilist_sections: favorites, characters
-          plugin_anilist_limit: 2
-          plugin_anilist_limit_characters: 22
-          plugin_music: yes
-          plugin_music_playlist: ${{ secrets.PLAYLIST }}
-          plugin_music_limit: 9
-
-      - name: Achievements
-        if: ${{ steps.check_metrics_secret.outcome == 'success' && (success() || failure()) }}
-        uses: ./metrics-action
-        with:
-          filename: achievements.svg
-          token: ${{ secrets.METRICS_TOKEN }}
-          user: FarnamFo
-          base: ""
-          output_action: commit
-          committer_branch: main
-          plugin_achievements: yes
-          plugin_achievements_display: compact
-          plugin_fortune: yes
-
-      - name: Sponsors
-        if: ${{ steps.check_metrics_secret.outcome == 'success' && (success() || failure()) }}
-        uses: ./metrics-action
-        with:
-          filename: sponsors.svg
-          token: ${{ secrets.METRICS_TOKEN }}
-          user: FarnamFo
-          base: ""
-          output_action: commit
-          committer_branch: main
-          plugin_sponsors: yes
-          plugin_sponsors_past: yes
-          plugin_sponsorships: yes
-          plugin_sponsorships_sections: amount
-
       - name: General
-        if: ${{ steps.check_metrics_secret.outcome == 'success' && (success() || failure()) }}
         uses: ./metrics-action
         with:
           filename: general.svg
           token: ${{ secrets.METRICS_TOKEN }}
+          committer_token: ${{ github.token }}
           user: FarnamFo
-          base: header, activity, community, repositories
-          base_indepth: yes
-          config_timezone: Asia/Tehran
           output_action: commit
           committer_branch: main
+          config_timezone: Asia/Tehran
+          base: header, activity, community, repositories
+          repositories_forks: no
           plugin_isocalendar: yes
           plugin_isocalendar_duration: full-year
           plugin_languages: yes
-          plugin_languages_ignored: html, css, tex, less, dockerfile, makefile, qmake, lex, cmake, shell, gnuplot, vue, scala, c, c++, python, ejs
-          plugin_languages_details: lines, bytes-size, percentage
+          plugin_languages_details: percentage
           plugin_languages_sections: most-used, recently-used
-          plugin_languages_indepth: yes
           plugin_languages_limit: 8
-          repositories_forks: no
           plugin_topics: yes
-          plugin_topics_limit: 0
           plugin_topics_mode: icons
+          plugin_topics_limit: 0
           plugin_notable: yes
           plugin_discussions: yes
 
-      - name: Splatoon
-        if: ${{ steps.check_metrics_secret.outcome == 'success' && (success() || failure()) }}
+      - name: Interests (GitHub stars until media accounts are configured)
+        uses: ./metrics-action
+        with:
+          filename: medias.svg
+          token: ${{ secrets.METRICS_TOKEN }}
+          committer_token: ${{ github.token }}
+          user: FarnamFo
+          output_action: commit
+          committer_branch: main
+          config_timezone: Asia/Tehran
+          base: ""
+          repositories_forks: no
+          plugin_stars: yes
+          plugin_stars_limit: 8
+          plugin_topics: yes
+          plugin_topics_mode: icons
+          plugin_topics_limit: 0
+
+      - name: Achievements
+        uses: ./metrics-action
+        with:
+          filename: achievements.svg
+          token: ${{ secrets.METRICS_TOKEN }}
+          committer_token: ${{ github.token }}
+          user: FarnamFo
+          output_action: commit
+          committer_branch: main
+          config_timezone: Asia/Tehran
+          base: ""
+          repositories_forks: no
+          plugin_achievements: yes
+          plugin_achievements_display: compact
+
+      - name: Sponsors and community
+        uses: ./metrics-action
+        with:
+          filename: sponsors.svg
+          token: ${{ secrets.METRICS_TOKEN }}
+          committer_token: ${{ github.token }}
+          user: FarnamFo
+          output_action: commit
+          committer_branch: main
+          config_timezone: Asia/Tehran
+          base: community
+          repositories_forks: no
+          plugin_sponsors: yes
+          plugin_sponsors_past: yes
+          plugin_sponsorships: yes
+
+      - name: Coding activity (until game account is configured)
         uses: ./metrics-action
         with:
           filename: splatoon.svg
           token: ${{ secrets.METRICS_TOKEN }}
+          committer_token: ${{ github.token }}
           user: FarnamFo
-          base: ""
           output_action: commit
           committer_branch: main
-          plugin_splatoon: yes
-          plugin_splatoon_token: ${{ secrets.SPLATOON_TOKEN }}
-          plugin_splatoon_statink: yes
-          plugin_splatoon_statink_token: ${{ secrets.SPLATOON_STATINK_TOKEN }}
-          plugin_splatoon_sections: salmon-run
-          plugin_splatoon_salmon_limit: 2
-          extras_css: |
-            h2 { display: none !important; }
-            .match:not(:last-child) { padding-bottom: 4px; }
+          config_timezone: Asia/Tehran
+          base: activity
+          repositories_forks: no
+          plugin_habits: yes
+          plugin_habits_charts: yes
+          plugin_habits_facts: yes
